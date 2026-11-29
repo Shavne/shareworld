@@ -579,48 +579,6 @@
         </div>
     </footer>
 
-    <!-- ==================== DOWNLOAD CONFIRMATION MODAL ==================== -->
-    <div id="downloadModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-celeste-900/50 dark:bg-slate-950/75 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 border-2 border-celeste-200 dark:border-celeste-500/35 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-celeste-100 dark:bg-celeste-500/20 text-celeste-600 dark:text-celeste-400 flex items-center justify-center">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                    </div>
-                    <h3 class="text-lg font-extrabold text-celeste-900 dark:text-white" data-i18n="modal_title">Downloading ShareWorld</h3>
-                </div>
-                <button onclick="closeDownloadModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="bg-celeste-50 dark:bg-slate-800/80 rounded-2xl p-4 border border-celeste-200 dark:border-celeste-500/25 mb-4">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-celeste-600 dark:text-celeste-400 mb-1" data-i18n="modal_pkg">Mod Package</div>
-                <div id="modalFileName" class="font-mono text-sm font-bold text-celeste-900 dark:text-white break-all">shareworld-2.4.0-fabric-26.3.jar</div>
-                <div id="modalMeta" class="text-xs text-slate-600 dark:text-slate-300 mt-1">Fabric • Minecraft 26.3 • Premium & Non-Premium</div>
-            </div>
-
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5" data-i18n="modal_hint">
-                Move this <strong>.jar</strong> file into your Minecraft <code class="px-1.5 py-0.5 rounded bg-celeste-100 dark:bg-slate-800 text-celeste-800 dark:text-celeste-300 font-mono text-xs">/mods</code> folder. Join our Discord if you need any help!
-            </p>
-
-            <div class="flex items-center gap-3">
-                <a href="https://discord.gg/shareworld" target="_blank" rel="noopener noreferrer"
-                    class="flex-1 py-2.5 px-4 rounded-xl bg-celeste-100 hover:bg-celeste-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-celeste-900 dark:text-celeste-200 font-bold text-xs sm:text-sm text-center transition-colors">
-                    Discord
-                </a>
-                <button onclick="closeDownloadModal()"
-                    class="flex-1 py-2.5 px-4 rounded-xl bg-celeste-600 hover:bg-celeste-700 dark:bg-celeste-500 dark:hover:bg-celeste-400 text-white dark:text-slate-950 font-bold text-xs sm:text-sm transition-colors cursor-pointer" data-i18n="modal_done">
-                    Close
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- ==================== TOAST NOTIFICATION ==================== -->
     <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-celeste-900 text-white text-xs sm:text-sm font-bold shadow-xl border border-celeste-400/40">
@@ -632,13 +590,18 @@
     <!-- ==================== JAVASCRIPT LOGIC & MULTI-LANGUAGE ==================== -->
     <script>
         // Exact Mod Releases Data (Fabric & Forge for 1.21, 1.21.11, and 26.3)
+        // Todas las versiones descargan Shareworld-1.21.11-v2.8.jar (2.3 MB) directamente desde el repositorio
+        const MOD_FILE = 'Shareworld-1.21.11-v2.8.jar';
+        const MOD_URL = './Shareworld-1.21.11-v2.8.jar';
+        const MOD_SIZE = '2.3 MB';
+
         const releasesData = [
-            { id: 'fabric-26.3', loader: 'Fabric', mc: '26.3', ver: 'v2.4.0', file: 'shareworld-2.4.0-fabric-26.3.jar', size: '1.46 MB', latest: true },
-            { id: 'fabric-1.21.11', loader: 'Fabric', mc: '1.21.11', ver: 'v2.3.5', file: 'shareworld-2.3.5-fabric-1.21.11.jar', size: '1.39 MB', latest: false },
-            { id: 'fabric-1.21', loader: 'Fabric', mc: '1.21', ver: 'v2.2.0', file: 'shareworld-2.2.0-fabric-1.21.jar', size: '1.31 MB', latest: false },
-            { id: 'forge-26.3', loader: 'Forge', mc: '26.3', ver: 'v2.4.0', file: 'shareworld-2.4.0-forge-26.3.jar', size: '1.62 MB', latest: true },
-            { id: 'forge-1.21.11', loader: 'Forge', mc: '1.21.11', ver: 'v2.3.5', file: 'shareworld-2.3.5-forge-1.21.11.jar', size: '1.54 MB', latest: false },
-            { id: 'forge-1.21', loader: 'Forge', mc: '1.21', ver: 'v2.2.0', file: 'shareworld-2.2.0-forge-1.21.jar', size: '1.47 MB', latest: false }
+            { id: 'fabric-26.3', loader: 'Fabric', mc: '26.3', ver: 'v2.8', file: MOD_FILE, url: MOD_URL, size: MOD_SIZE, latest: true },
+            { id: 'fabric-1.21.11', loader: 'Fabric', mc: '1.21.11', ver: 'v2.8', file: MOD_FILE, url: MOD_URL, size: MOD_SIZE, latest: false },
+            { id: 'fabric-1.21', loader: 'Fabric', mc: '1.21', ver: 'v2.8', file: MOD_FILE, url: MOD_URL, size: MOD_SIZE, latest: false },
+            { id: 'forge-26.3', loader: 'Forge', mc: '26.3', ver: 'v2.8', file: MOD_FILE, url: MOD_URL, size: MOD_SIZE, latest: true },
+            { id: 'forge-1.21.11', loader: 'Forge', mc: '1.21.11', ver: 'v2.8', file: MOD_FILE, url: MOD_URL, size: MOD_SIZE, latest: false },
+            { id: 'forge-1.21', loader: 'Forge', mc: '1.21', ver: 'v2.8', file: MOD_FILE, url: MOD_URL, size: MOD_SIZE, latest: false }
         ];
 
         // Multi-language dictionary (EN default, ES, PT, ZH)
@@ -660,9 +623,9 @@
                 sim_header: "World Menu Simulator",
                 sim_world_name: "World: Survival_Sky_26",
                 sim_your_code: "Your World Invite Code",
+                sim_copy: "Copy",
                 sim_join_label: "Join a Friend's World by Code",
                 sim_join_btn: "Join",
-                sim_copy: "Copy",
                 sim_new_code: "New Code",
                 sim_add_friend: "Simulate Friend Join",
                 stat_setup: "Port Setup",
@@ -689,11 +652,11 @@
                 faqs: [
                     {
                         q: "Does ShareWorld consume a lot of PC resources or lower my FPS?",
-                        a: "Not at all! ShareWorld is ultra-lightweight (~1.5 MB) and runs zero heavy background apps. It simply bridges your normal singleplayer LAN session over encrypted peer-to-peer relay, so your RAM and CPU usage stay virtually identical to regular singleplayer."
+                        a: "Not at all! ShareWorld is lightweight (2.3 MB) and runs zero heavy background apps. It bridges your normal singleplayer LAN session over an encrypted relay, so your RAM and CPU usage stay virtually identical to regular singleplayer."
                     },
                     {
                         q: "Do my friends need to install ShareWorld too?",
-                        a: "Yes. Both you (the host) and the friends joining your world need to install the lightweight ShareWorld mod on the same Minecraft version and mod loader (Fabric or Forge) so they can paste your invite code in the Multiplayer menu."
+                        a: "Yes. Both you (the host) and the friends joining your world need to install the ShareWorld mod on the same Minecraft version and mod loader (Fabric or Forge) so they can enter your invite code in Multiplayer."
                     },
                     {
                         q: "Can Premium and Non-Premium (Offline) players play together?",
@@ -713,12 +676,9 @@
                 disc_desc: "Join our official Discord server to get instant setup help, share your ShareWorld invite codes with active players, and receive notifications for new Minecraft updates.",
                 disc_join_btn: "Open Discord",
                 footer_note: "Not affiliated with Mojang or Microsoft.",
-                modal_title: "Downloading ShareWorld",
-                modal_pkg: "Mod Package",
-                modal_hint: "Move this .jar file into your Minecraft /mods folder. Join our Discord if you need any help!",
-                modal_done: "Close",
                 toast_code: "Invite code copied to clipboard!",
-                toast_joined: "Connected to friend's world via code!"
+                toast_discord: "Discord link copied!",
+                toast_download: "Downloading Shareworld-1.21.11-v2.8.jar..."
             },
             es: {
                 nav_how: "Cómo Funciona",
@@ -734,12 +694,12 @@
                 hero_desc: "ShareWorld une a jugadores directamente a tu mundo singleplayer de Minecraft mediante un código de invitación. Sin rentar servidores ni abrir puertos—compatible con cuentas Premium y No Premium.",
                 cta_download: "Descargar ShareWorld",
                 cta_discord: "Unirse a Discord",
-                sim_header: "Simulador Menú de Mundo",
+                sim_header: "Simulador de Menú del Mundo",
                 sim_world_name: "Mundo: Survival_Cielo_26",
                 sim_your_code: "Tu Código de Invitación",
-                sim_join_label: "Unirse a Mundo por Código",
-                sim_join_btn: "Unirse",
                 sim_copy: "Copiar",
+                sim_join_label: "Unirse al Mundo de un Amigo por Código",
+                sim_join_btn: "Unirse",
                 sim_new_code: "Nuevo Código",
                 sim_add_friend: "Simular Amigo",
                 stat_setup: "Abrir Puertos",
@@ -766,11 +726,11 @@
                 faqs: [
                     {
                         q: "¿Consume mucho en mi PC o baja los FPS?",
-                        a: "¡Para nada! ShareWorld es ultraligero (~1.5 MB) y no ejecuta programas pesados en segundo plano. Solo conecta tu sesión normal de un jugador mediante un túnel cifrado, por lo que el consumo de RAM y CPU es prácticamente el mismo que jugar solo."
+                        a: "¡Para nada! ShareWorld es ligero (2.3 MB) y no ejecuta programas pesados en segundo plano. Solo conecta tu sesión normal de un jugador mediante un túnel cifrado, por lo que el consumo de RAM y CPU es prácticamente el mismo que jugar solo."
                     },
                     {
                         q: "¿Mis amigos también tienen que instalar el mod?",
-                        a: "Sí. Tanto tú (el anfitrión) como los amigos que quieran entrar deben tener instalado ShareWorld en la misma versión de Minecraft y loader (Fabric o Forge) para poder pegar el código de invitación en el menú Multijugador."
+                        a: "Sí. Tanto tú (el anfitrión) como los amigos que quieran entrar deben tener instalado ShareWorld en la misma versión de Minecraft y loader (Fabric o Forge) para poder ingresar el código en Multijugador."
                     },
                     {
                         q: "¿Pueden jugar juntos usuarios Premium y No Premium?",
@@ -790,12 +750,9 @@
                 disc_desc: "Únete a nuestro Discord oficial para recibir soporte rápido, compartir tus códigos de invitación de ShareWorld con otros jugadores y enterarte de nuevas versiones.",
                 disc_join_btn: "Abrir Discord",
                 footer_note: "No afiliado con Mojang ni Microsoft.",
-                modal_title: "Descargando ShareWorld",
-                modal_pkg: "Archivo del Mod",
-                modal_hint: "Mueve este archivo .jar a tu carpeta /mods de Minecraft. ¡Únete a nuestro Discord si necesitas ayuda!",
-                modal_done: "Cerrar",
                 toast_code: "¡Código de invitación copiado!",
-                toast_joined: "¡Conectado al mundo del amigo por código!"
+                toast_discord: "¡Enlace de Discord copiado!",
+                toast_download: "Descargando Shareworld-1.21.11-v2.8.jar..."
             },
             pt: {
                 nav_how: "Como Funciona",
@@ -811,12 +768,12 @@
                 hero_desc: "O ShareWorld conecta jogadores diretamente ao seu mundo singleplayer do Minecraft usando um código de convite simples. Sem alugar servidores nem abrir portas—compatível com contas Premium e Não-Premium.",
                 cta_download: "Baixar ShareWorld",
                 cta_discord: "Entrar no Discord",
-                sim_header: "Simulador Menu do Mundo",
+                sim_header: "Simulador do Menu do Mundo",
                 sim_world_name: "Mundo: Survival_Ceu_26",
                 sim_your_code: "Seu Código de Convite",
-                sim_join_label: "Entrar em Mundo por Código",
-                sim_join_btn: "Entrar",
                 sim_copy: "Copiar",
+                sim_join_label: "Entrar no Mundo de um Amigo por Código",
+                sim_join_btn: "Entrar",
                 sim_new_code: "Novo Código",
                 sim_add_friend: "Simular Amigo",
                 stat_setup: "Abrir Portas",
@@ -843,11 +800,11 @@
                 faqs: [
                     {
                         q: "O ShareWorld consome muito do meu PC ou derruba o FPS?",
-                        a: "De jeito nenhum! O ShareWorld é ultraleve (~1.5 MB) e não roda programas pesados em segundo plano. Ele apenas conecta sua sessão singleplayer via túnel criptografado, mantendo o uso de RAM e CPU praticamente igual ao singleplayer normal."
+                        a: "De jeito nenhum! O ShareWorld é leve (2.3 MB) e não roda programas pesados em segundo plano. Ele apenas conecta sua sessão singleplayer via túnel criptografado, mantendo o uso de RAM e CPU praticamente igual ao singleplayer normal."
                     },
                     {
                         q: "Meus amigos também precisam instalar o mod?",
-                        a: "Sim. Tanto você (host) quanto os amigos que vão entrar precisam ter o mod ShareWorld instalado na mesma versão do Minecraft e loader (Fabric ou Forge) para colar o código de convite no menu Multiplayer."
+                        a: "Sim. Tanto você (host) quanto os amigos que vão entrar precisam ter o mod ShareWorld instalado na mesma versão do Minecraft e loader (Fabric ou Forge) para inserir o código no Multiplayer."
                     },
                     {
                         q: "Contas Premium e Não-Premium podem jogar juntas?",
@@ -867,12 +824,9 @@
                 disc_desc: "Entre no nosso Discord oficial para suporte rápido, compartilhe seus códigos do ShareWorld com outros jogadores e receba novidades das próximas versões.",
                 disc_join_btn: "Abrir Discord",
                 footer_note: "Não afiliado à Mojang ou Microsoft.",
-                modal_title: "Baixando ShareWorld",
-                modal_pkg: "Pacote do Mod",
-                modal_hint: "Mova este arquivo .jar para a pasta /mods do seu Minecraft. Entre no nosso Discord se precisar de ajuda!",
-                modal_done: "Fechar",
                 toast_code: "Código de convite copiado!",
-                toast_joined: "Conectado ao mundo do amigo pelo código!"
+                toast_discord: "Link do Discord copiado!",
+                toast_download: "Baixando Shareworld-1.21.11-v2.8.jar..."
             },
             zh: {
                 nav_how: "使用教程",
@@ -891,9 +845,9 @@
                 sim_header: "世界菜单模拟器",
                 sim_world_name: "世界: 天空生存_26",
                 sim_your_code: "你的世界邀请码",
+                sim_copy: "复制",
                 sim_join_label: "通过邀请码加入好友世界",
                 sim_join_btn: "加入",
-                sim_copy: "复制",
                 sim_new_code: "生成新码",
                 sim_add_friend: "模拟好友加入",
                 stat_setup: "端口配置",
@@ -920,7 +874,7 @@
                 faqs: [
                     {
                         q: "ShareWorld 会很吃电脑配置或导致游戏掉帧吗？",
-                        a: "完全不会！ShareWorld 模组体积超小（约 1.5 MB），没有任何后台冗余进程。它只是通过加密点对点中继桥接你正常的单人局域网联机，内存和 CPU 占用几乎与普通单人游戏完全一致。"
+                        a: "完全不会！ShareWorld 模组体积仅约 2.3 MB，没有任何后台冗余进程。它只是通过加密点对点中继桥接你正常的单人局域网联机，内存和 CPU 占用几乎与普通单人游戏完全一致。"
                     },
                     {
                         q: "我的好友也需要安装这个模组吗？",
@@ -944,12 +898,9 @@
                 disc_desc: "加入我们的官方 Discord 服务器，获取即时安装指导、分享你的 ShareWorld 邀请码，并第一时间获取新版本更新通知。",
                 disc_join_btn: "打开 Discord",
                 footer_note: "非 Mojang 或 Microsoft 官方产品。",
-                modal_title: "正在下载 ShareWorld",
-                modal_pkg: "模组文件包",
-                modal_hint: "请将此 .jar 文件移动到 Minecraft 的 /mods 文件夹中。如需帮助欢迎加入 Discord！",
-                modal_done: "关闭",
                 toast_code: "邀请码已复制到剪贴板！",
-                toast_joined: "已通过邀请码连接到好友的世界！"
+                toast_discord: "Discord 链接已复制！",
+                toast_download: "正在下载 Shareworld-1.21.11-v2.8.jar..."
             }
         };
 
@@ -1013,7 +964,7 @@
         });
         document.addEventListener('click', () => langMenu.classList.add('hidden'));
 
-        // Render Side-by-Side Fabric & Forge Matrix
+        // Render Side-by-Side Fabric & Forge Matrix (Direct .jar download, no modal)
         function renderLoaderMatrix() {
             const grid = document.getElementById('loaderMatrixGrid');
             const t = i18n[currentLang];
@@ -1054,13 +1005,13 @@
                                         </div>
                                     </div>
 
-                                    <button onclick="openDownloadModal('${item.id}')"
+                                    <a href="${item.url}" download="${item.file}" onclick="notifyDirectDownload()"
                                         class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-celeste-600 hover:bg-celeste-700 dark:bg-celeste-500 dark:hover:bg-celeste-400 text-white dark:text-slate-950 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                                         </svg>
                                         <span>${t.dl_btn}</span>
-                                    </button>
+                                    </a>
                                 </div>
                             `).join('')}
                         </div>
@@ -1116,7 +1067,7 @@
         }
 
         // Interactive Simulator Functions
-        const codeSuffixes = ['EARTH', 'CUBE', 'SKY', 'CLOUD', 'WORLD', 'CRAFT', 'SHARE'];
+        const codeSuffixes = ['EARTH', 'CUBE', 'SKY', 'CLOUD', 'WORLD', 'CRAFT', 'HOST'];
         function generateInviteCode() {
             const num = Math.floor(100 + Math.random() * 900);
             const word = codeSuffixes[Math.floor(Math.random() * codeSuffixes.length)];
@@ -1128,6 +1079,17 @@
             isMixedMode = !isMixedMode;
             const btn = document.getElementById('accountModeBtn');
             btn.textContent = isMixedMode ? 'Mode: Premium + Offline' : 'Mode: Premium Only';
+        }
+
+        function simulateJoinByCode() {
+            const input = document.getElementById('joinCodeInput');
+            const rawCode = (input.value || '').trim().toUpperCase();
+            if (!rawCode) {
+                showToast(currentLang === 'es' ? 'Escribe un código primero.' : 'Enter an invite code first.');
+                return;
+            }
+            showToast(currentLang === 'es' ? `Conectando al código ${rawCode}...` : `Joining world with code ${rawCode}...`);
+            input.value = '';
         }
 
         const extraFriends = [
@@ -1161,13 +1123,6 @@
             document.getElementById('simPlayerCount').textContent = `${playerCount}/8 Online`;
         }
 
-        function simulateJoinByCode() {
-            const input = document.getElementById('joinCodeInput');
-            const entered = input.value.trim() || 'SW-492-CUBE';
-            input.value = entered.toUpperCase();
-            showToast(`${i18n[currentLang].toast_joined} (${entered.toUpperCase()})`);
-        }
-
         // Clipboard & Toast Helpers
         function copyText(text) {
             const el = document.createElement('textarea');
@@ -1186,6 +1141,11 @@
             showToast(i18n[currentLang].toast_code);
         }
 
+        function copyDiscordLink() {
+            copyText('https://discord.gg/shareworld');
+            showToast(i18n[currentLang].toast_discord);
+        }
+
         let toastTimer;
         function showToast(msg) {
             const box = document.getElementById('toastBox');
@@ -1197,17 +1157,10 @@
             }, 2600);
         }
 
-        // Download Modal
-        function openDownloadModal(id) {
-            const item = releasesData.find(r => r.id === id);
-            if (!item) return;
-            document.getElementById('modalFileName').textContent = item.file;
-            document.getElementById('modalMeta').textContent = `${item.loader} • Minecraft ${item.mc} • ${i18n[currentLang].dl_compat}`;
-            document.getElementById('downloadModal').classList.remove('hidden');
-        }
-
-        function closeDownloadModal() {
-            document.getElementById('downloadModal').classList.add('hidden');
+        // Direct download notification (no modal popup)
+        function notifyDirectDownload() {
+            const msg = (i18n[currentLang] && i18n[currentLang].toast_download) || 'Downloading Shareworld-1.21.11-v2.8.jar...';
+            showToast(msg);
         }
 
         window.addEventListener('DOMContentLoaded', () => {
